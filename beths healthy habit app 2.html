@@ -5,6 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
 <title>Healthy Habits Pet</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Healthy Habits"/>
+<meta name="theme-color" content="#d63384"/>
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyD3JRDQ1odxxOOmsrW1k4JlGdggreEjFe4",
+    authDomain: "healthy-habits-dfa35.firebaseapp.com",
+    projectId: "healthy-habits-dfa35",
+    storageBucket: "healthy-habits-dfa35.firebasestorage.app",
+    messagingSenderId: "495808597967",
+    appId: "1:495808597967:web:aa26507cafa9df64f74cba",
+    measurementId: "G-F45WLRWRXH"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+</script>
+<link rel="manifest" href="data:application/json,{
+  &quot;name&quot;: &quot;Healthy Habits Pet&quot;,
+  &quot;short_name&quot;: &quot;Healthy Habits&quot;,
+  &quot;description&quot;: &quot;Track healthy habits and care for your virtual pet!&quot;,
+  &quot;start_url&quot;: &quot;.&quot;,
+  &quot;display&quot;: &quot;standalone&quot;,
+  &quot;background_color&quot;: &quot;#1a0a2e&quot;,
+  &quot;theme_color&quot;: &quot;#d63384&quot;,
+  &quot;orientation&quot;: &quot;portrait&quot;,
+  &quot;icons&quot;: [{
+    &quot;src&quot;: &quot;data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;rect width='100' height='100' rx='20' fill='%23d63384'/&gt;&lt;text y='.9em' font-size='80' x='10'&gt;🐾&lt;/text&gt;&lt;/svg&gt;&quot;,
+    &quot;sizes&quot;: &quot;any&quot;,
+    &quot;type&quot;: &quot;image/svg+xml&quot;,
+    &quot;purpose&quot;: &quot;any maskable&quot;
+  }]
+}"/>
 <style>
 /* ===== RESET & BASE ===== */
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -352,7 +389,8 @@ html,body{height:100%;background:#f0e8ec;display:flex;align-items:flex-start;jus
 .mode-banner.kid-mode{background:#0a3a5a;color:#80ccff;}
 /* ===== TYPE CARD coming soon ===== */
 .type-card.coming-soon{opacity:0.65;}
-.cs-tag{font-size:8px;font-weight:800;color:var(--pink-dark);background:var(--pink-pale);border-radius:6px;padding:1px 5px;margin-top:2px;}
+.chat-tab.duo-tab{background:linear-gradient(135deg,#3a1060,#1a0a2e);color:#d8a0ff;}
+.chat-tab.duo-tab.active{background:linear-gradient(135deg,#6a20a0,#3a1060);color:#fff;}
 /* ===== HOME VIEW TABS (My Pet / My Kids) ===== */
 .home-tabs{display:flex;border-bottom:2px solid var(--pink-light);flex-shrink:0;background:var(--pink-pale);}
 .home-tab{flex:1;padding:8px 4px;border:none;background:transparent;font-family:'Press Start 2P',monospace;font-size:6px;cursor:pointer;color:var(--text-muted);border-bottom:3px solid transparent;transition:all 0.15s;}
@@ -440,7 +478,7 @@ html,body{height:100%;background:#f0e8ec;display:flex;align-items:flex-start;jus
       <div class="field"><label>Username</label><input type="text" id="loginUser" placeholder="enter your username"/></div>
       <div class="field"><label>Password</label><input type="password" id="loginPass" placeholder="enter your password"/></div>
       <div class="err-msg" id="loginErr"></div>
-      <button class="full-btn primary" onclick="doLogin()">Log In 🐾</button>
+      <button class="full-btn primary" id="loginBtn" onclick="doLogin()">Log In 🐾</button>
       <div class="divider"><div class="divider-line"></div><div class="divider-text">or</div><div class="divider-line"></div></div>
       <button class="full-btn secondary" onclick="goTo('scSignup')">Create an Account</button>
       <div class="forgot-link" onclick="alert('A reset link would be sent to your email in the real app!')">Forgot your password?</div>
@@ -460,7 +498,7 @@ html,body{height:100%;background:#f0e8ec;display:flex;align-items:flex-start;jus
       <div class="err-msg" id="signErr"></div>
       <div class="btn-row">
         <button class="full-btn secondary" onclick="goTo('scLogin')">Log In</button>
-        <button class="full-btn primary" onclick="signStep2()">Next →</button>
+        <button class="full-btn primary" id="signStep2Btn" onclick="signStep2()">Next →</button>
       </div>
     </div>
   </div>
@@ -505,7 +543,7 @@ html,body{height:100%;background:#f0e8ec;display:flex;align-items:flex-start;jus
       <div class="success-icon">🎉</div>
       <div class="success-title" id="signDoneTitle">Welcome!</div>
       <div class="notice-box" id="signDoneNotice">Your pet is waiting!<br>Choose your animal 👇</div>
-      <button class="full-btn success" onclick="STATE.signupMode=true; goTo('scAnimals')">Choose My Pet 🐾</button>
+      <button class="full-btn success" onclick="startPetSignup()">Choose My Pet 🐾</button>
     </div>
   </div>
 
@@ -523,6 +561,25 @@ html,body{height:100%;background:#f0e8ec;display:flex;align-items:flex-start;jus
     <div class="sleep-bar awake" id="homeSleepBar">☀️ Awake — bars drain over 8 hrs</div>
     <div style="background:var(--pink-dark);padding:3px 16px;font-family:'Press Start 2P',monospace;font-size:7px;color:#ffe0a0;text-align:center;display:flex;justify-content:space-between;"><span id="homeDateLbl"></span><span id="homeTimeLbl"></span></div>
     <div class="mode-banner" id="homeModeBanner" style="display:none;"></div>
+    <!-- Group panel (Friend / Family mode) -->
+    <div id="groupPanel" style="display:none;background:linear-gradient(135deg,#0a2a4a,#1a0a2e);border-bottom:2px solid var(--pink);padding:8px 16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <div style="font-family:'Press Start 2P',monospace;font-size:6px;color:#80ccff;" id="groupPanelTitle">👫 Friends</div>
+        <div style="font-size:9px;font-weight:800;color:var(--pink-light);" id="groupPanelCount">0 connected</div>
+      </div>
+      <div id="groupMembersDisplay" style="display:flex;flex-direction:column;gap:4px;"></div>
+    </div>
+    <div id="duoPartnerPanel" style="display:none;background:linear-gradient(135deg,#2a0a4a,#1a0a2e);border-bottom:2px solid var(--pink);padding:8px 16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-family:'Press Start 2P',monospace;font-size:6px;color:#d8a0ff;">💑 <span id="duoPartnerName">Partner</span></div>
+        <div style="font-size:9px;font-weight:800;color:var(--pink-light);" id="duoPartnerStatus">Not linked yet</div>
+      </div>
+      <div style="margin-top:6px;">
+        <div style="font-family:'Press Start 2P',monospace;font-size:6px;color:var(--text-muted);margin-bottom:3px;">Their habits today:</div>
+        <div id="duoPartnerHabits" style="display:flex;flex-wrap:wrap;gap:3px;"></div>
+      </div>
+      <div id="duoBonusBar" style="display:none;margin-top:6px;background:#3a1060;border-radius:8px;padding:5px 8px;font-family:'Press Start 2P',monospace;font-size:6px;color:#ffd700;text-align:center;">🎉 Both complete! Bonus tokens earned!</div>
+    </div>
     <!-- Parent tabs — hidden for non-parent -->
     <div class="home-tabs" id="homeTabs" style="display:none;">
       <button class="home-tab active" id="tabMyPet" onclick="switchHomeTab('pet')">🐾 My Pet</button>
@@ -552,8 +609,8 @@ html,body{height:100%;background:#f0e8ec;display:flex;align-items:flex-start;jus
         </div>
       </div>
       <div class="action-row" id="homeActionRow">
-        <button class="act-btn feed" id="homeFeedBtn" onclick="homeDoFeed()" disabled>🍗<span>Feed</span></button>
-        <button class="act-btn water" id="homeWaterBtn" onclick="homeDoWater()" disabled>💧<span>Water</span></button>
+        <button class="act-btn feed" id="homeFeedBtn" onclick="STATE.foodTab='food'; goTo('scFoods')">🍗<span>Feed</span></button>
+        <button class="act-btn water" id="homeWaterBtn" onclick="STATE.foodTab='water'; goTo('scFoods')">💧<span>Water</span></button>
         <button class="act-btn pets" onclick="STATE.signupMode=false; goTo('scAnimals')">🐾<span>Pets</span></button>
         <button class="act-btn habits-btn" id="homeHabitsBtn" onclick="goTo('scHabits')">📋<span>Habits</span></button>
         <button class="act-btn foods-btn" onclick="goTo('scFoods')">🍎<span>Foods</span></button>
@@ -593,7 +650,7 @@ html,body{height:100%;background:#f0e8ec;display:flex;align-items:flex-start;jus
   <div class="screen" id="scAnimals">
     <div class="topbar"><div class="topbar-title">My Pets</div><button class="topbar-btn" onclick="goTo('scHome')">⬅ Home</button></div>
     <div class="animals-wrap">
-      <div class="animals-banner">Viewing: <span id="animalsActiveLabel">Cutie the Red Panda</span> 🐾</div>
+      <div class="animals-banner">Viewing: <span id="animalsActiveLabel">Choose your pet 🐾</span></div>
       <div style="margin:4px 12px 2px;background:rgba(0,0,0,0.1);border-radius:8px;height:10px;overflow:hidden;"><div id="animalProgress" style="height:100%;background:var(--green);border-radius:8px;transition:width 0.4s ease;width:0%"></div></div>
       <div class="unlock-hint" id="animalProgressLbl">Complete all goals to unlock a new pet!</div>
       <div class="animal-grid" id="animalGrid"></div>
@@ -605,6 +662,46 @@ html,body{height:100%;background:#f0e8ec;display:flex;align-items:flex-start;jus
           <button class="modal-btn confirm" onclick="confirmAnimalName()">Confirm 🐾</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ========== GROUP LINK SCREEN (Friend + Family) ========== -->
+  <div class="screen" id="scGroupLink">
+    <div class="topbar"><div class="topbar-title" id="groupLinkTitle">👫 Friend Mode</div></div>
+    <div class="signup-wrap">
+      <div class="signup-hero" id="groupLinkIcon">👫</div>
+      <div class="signup-title" id="groupLinkHeading">Add your friends!</div>
+      <div class="signup-sub" id="groupLinkSub">Enter usernames of people you want to connect with. They need to sign up too and add you back.</div>
+      <div id="groupMembersList" style="width:100%;margin-bottom:10px;"></div>
+      <div class="form-group" id="groupAddRow">
+        <label class="form-label" id="groupAddLabel">Add a friend's username</label>
+        <div style="display:flex;gap:8px;">
+          <input class="form-input" id="groupMemberInput" type="text" placeholder="their username..." maxlength="20" autocomplete="off" style="flex:1;"/>
+          <button class="topbar-btn" style="background:var(--pink);color:#fff;border-radius:12px;padding:8px 12px;font-size:12px;" onclick="addGroupMember()">+ Add</button>
+        </div>
+      </div>
+      <div class="err-msg" id="groupLinkErr"></div>
+      <button class="full-btn primary" onclick="confirmGroupLink()">Continue 🐾</button>
+      <button class="full-btn secondary" style="margin-top:8px;" onclick="skipGroupLink()">Skip for now →</button>
+      <div style="font-family:'Press Start 2P',monospace;font-size:6px;color:var(--text-muted);text-align:center;line-height:2;margin-top:12px;" id="groupLinkNote">Each person also needs to add your username.</div>
+    </div>
+  </div>
+
+  <!-- ========== DUO LINK SCREEN ========== -->
+  <div class="screen" id="scDuoLink">
+    <div class="topbar"><div class="topbar-title">💑 Duo Mode</div></div>
+    <div class="signup-wrap">
+      <div class="signup-hero">💑</div>
+      <div class="signup-title">Link your partner!</div>
+      <div class="signup-sub">Enter your partner's username to share a pet and track habits together.</div>
+      <div class="form-group">
+        <label class="form-label">Partner's Username</label>
+        <input class="form-input" id="duoPartnerInput" type="text" placeholder="their username..." maxlength="20" autocomplete="off"/>
+      </div>
+      <div class="err-msg" id="duoLinkErr"></div>
+      <button class="full-btn primary" onclick="confirmDuoLink()">Link Up 💑</button>
+      <button class="full-btn secondary" style="margin-top:8px;" onclick="skipDuoLink()">Skip for now →</button>
+      <div style="font-family:'Press Start 2P',monospace;font-size:6px;color:var(--text-muted);text-align:center;line-height:2;margin-top:12px;">Your partner also needs to sign up<br>as Duo and enter your username.</div>
     </div>
   </div>
 
@@ -678,10 +775,12 @@ html,body{height:100%;background:#f0e8ec;display:flex;align-items:flex-start;jus
   <div class="screen" id="scChat">
     <div class="topbar"><div class="topbar-title">Chat 🌱</div><button class="topbar-btn" onclick="goTo('scHome')">⬅ Home</button></div>
     <div class="chat-wrap">
-      <div class="chat-tabs">
-        <button class="chat-tab active" onclick="setChatTab(0)">💬 Global</button>
-        <button class="chat-tab" onclick="setChatTab(1)">👫 Friends</button>
-        <button class="chat-tab" onclick="setChatTab(2)">🏆 Ranks</button>
+      <div class="chat-tabs" id="chatTabsRow">
+        <button class="chat-tab active" id="ctab0" onclick="setChatTab(0)">💬 Global</button>
+        <button class="chat-tab" id="ctab1" onclick="setChatTab(1)">👫 Friends</button>
+        <button class="chat-tab" id="ctab2" onclick="setChatTab(2)">🏆 Ranks</button>
+        <button class="chat-tab duo-tab" id="ctabDuo" onclick="setChatTab('duo')" style="display:none;">💑 Partner</button>
+        <button class="chat-tab duo-tab" id="ctabGroup" onclick="setChatTab('group')" style="display:none;">👫 Group</button>
       </div>
       <div class="chat-panel active" id="chatPanel0">
         <div class="chat-messages" id="chatMessages"></div>
@@ -693,6 +792,24 @@ html,body{height:100%;background:#f0e8ec;display:flex;align-items:flex-start;jus
       </div>
       <div class="chat-panel" id="chatPanel1"><div class="friends-list" id="friendsList"></div></div>
       <div class="chat-panel" id="chatPanel2"><div class="lb-list" id="lbList"></div></div>
+      <!-- Duo partner chat panel -->
+      <div class="chat-panel" id="chatPanelDuo">
+        <div class="chat-messages" id="duoChatMessages"></div>
+        <div class="chat-input-row">
+          <canvas id="duoMsgAvatar" width="30" height="30" style="border-radius:9px;image-rendering:pixelated;flex-shrink:0;"></canvas>
+          <input class="chat-inp" id="duoChatInput" placeholder="message your partner..." maxlength="80" onkeydown="if(event.key==='Enter')sendDuoMsg()"/>
+          <button class="send-btn" onclick="sendDuoMsg()">➤</button>
+        </div>
+      </div>
+      <!-- Group chat panel (Friend / Family) -->
+      <div class="chat-panel" id="chatPanelGroup">
+        <div class="chat-messages" id="groupChatMessages"></div>
+        <div class="chat-input-row">
+          <canvas id="groupMsgAvatar" width="30" height="30" style="border-radius:9px;image-rendering:pixelated;flex-shrink:0;"></canvas>
+          <input class="chat-inp" id="groupChatInput" placeholder="message your group..." maxlength="80" onkeydown="if(event.key==='Enter')sendGroupMsg()"/>
+          <button class="send-btn" onclick="sendGroupMsg()">➤</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -745,7 +862,7 @@ html,body{height:100%;background:#f0e8ec;display:flex;align-items:flex-start;jus
       <div class="set-row"><div class="set-icon">🔒</div><div class="set-info"><div class="set-lbl">Safe chat mode</div><div class="set-sub">Only approved contacts can message you</div></div><button class="toggle" id="tSafe" onclick="togSet('tSafe')"></button></div>
       <div class="set-row"><div class="set-icon">👁️</div><div class="set-info"><div class="set-lbl">Parent can view progress</div><div class="set-sub">A linked parent account sees your habits</div></div><button class="toggle" id="tParent" onclick="togSet('tParent')"></button></div>
       <div class="sec-head">⚠️ Account Actions</div>
-      <button class="danger-btn" onclick="goTo('scLogin')">🚪 Log Out</button>
+      <button class="danger-btn" onclick="clearState(); goTo('scLogin')">🚪 Log Out</button>
       <button class="danger-btn" style="color:#e04040;border-color:#e04040;" onclick="alert('In the real app this would permanently delete your account.')">🗑 Delete Account</button>
       <button class="save-settings-btn" id="saveSettingsBtn" onclick="saveSettings()">Save Settings ✅</button>
     </div>
@@ -875,6 +992,7 @@ const STATE = {
   points: 420,
   lastCheckedDate: null,
   fullBarsRewarded: false,
+  petUnlockUsed: false,   // true once a pet has been unlocked this habits cycle
   signupMode: false, // true when coming from signup — all pets selectable
   signupPetName: '', // pet name entered during signup
   sleep: { bed: '22:00', wake: '07:00' },
@@ -888,8 +1006,8 @@ const STATE = {
   ],
   nextHabitId: 7,
   pets: [
-    {animal:'Red Panda',name:'Cutie',unlocked:true,escaped:false,food:70,water:65,happy:60},
-    {animal:'Wolf',name:'Howly',unlocked:true,escaped:false,food:68,water:60,happy:72},
+    {animal:'Red Panda',name:null,unlocked:false,escaped:false,food:100,water:100,happy:100},
+    {animal:'Wolf',name:null,unlocked:false,escaped:false,food:100,water:100,happy:100},
     {animal:'Cat',name:null,unlocked:false,escaped:false,food:100,water:100,happy:100},
     {animal:'Panda',name:null,unlocked:false,escaped:false,food:100,water:100,happy:100},
     {animal:'Rabbit',name:null,unlocked:false,escaped:false,food:100,water:100,happy:100},
@@ -924,13 +1042,91 @@ const STATE = {
   kidNewHabitPts: 5,
   chatEnabled: false,       // for kid accounts: whether chat is allowed by parent
   allowOwnSettings: false,  // for kid accounts: whether kid can change their own settings
-  linkCode: null,    // this account's 4-digit code (kid mode)
-  kidChartPeriods: {}, // per-kid chart period state
+  duoPartner: null,
+  duoPartnerHabits: [],
+  duoBonusEarned: false,
+  groupMembers: [],      // friend/family usernames this user has added
+  linkCode: null,
+  kidChartPeriods: {},
 };
 
 // ============================================================
-// NAVIGATION
+// FIRESTORE — SAVE & LOAD
 // ============================================================
+// Keep a tiny local pointer to "who was logged in on this device"
+const LAST_USER_KEY = 'hhp_lastUser';
+
+// Fields to save (excludes runtime-only fields like intervals, ticks)
+const SAVE_FIELDS = [
+  'username','acctType','activePetIdx','feedTokens','waterTokens',
+  'streak','points','lastCheckedDate','fullBarsRewarded','petUnlockUsed',
+  'sleep','habits','nextHabitId','pets',
+  'chatEnabled','allowOwnSettings','linkCode',
+  'duoPartner','duoPartnerHabits','duoBonusEarned','groupMembers',
+  'linkedKids','chatMessages',
+];
+
+function userDocRef(username) {
+  return db.collection('users').doc((username || STATE.username).toLowerCase().trim());
+}
+
+async function saveState() {
+  if (!STATE.username) return;
+  try {
+    const data = {};
+    SAVE_FIELDS.forEach(k => { data[k] = STATE[k]; });
+    data._savedAt = Date.now();
+    data._version = 2;
+    await userDocRef().set(data, { merge: true });
+    localStorage.setItem(LAST_USER_KEY, STATE.username.toLowerCase());
+  } catch(e) { console.warn('Save failed:', e); }
+}
+
+async function loadState() {
+  try {
+    const lastUser = localStorage.getItem(LAST_USER_KEY);
+    if (!lastUser) return false;
+    const snap = await userDocRef(lastUser).get();
+    if (!snap.exists) return false;
+    applyLoadedData(snap.data());
+    return true;
+  } catch(e) { console.warn('Load failed:', e); return false; }
+}
+
+function applyLoadedData(data) {
+  SAVE_FIELDS.forEach(k => {
+    if (data[k] === undefined) return;
+    if (Array.isArray(STATE[k]) && Array.isArray(data[k]) && data[k].length === 0) return;
+    if (k === 'habits' && Array.isArray(data[k]) && data[k].length === 0) return;
+    STATE[k] = data[k];
+  });
+}
+
+function clearState() {
+  try { localStorage.removeItem(LAST_USER_KEY); } catch(e) {}
+}
+
+// Check whether a username already has an account in Firestore
+async function userExists(username) {
+  try {
+    const snap = await userDocRef(username).get();
+    return snap.exists;
+  } catch(e) { return false; }
+}
+
+// Check if a saved account exists locally (device remembers last logged-in user)
+async function hasSavedAccount() {
+  try {
+    const lastUser = localStorage.getItem(LAST_USER_KEY);
+    if (!lastUser) return false;
+    const snap = await userDocRef(lastUser).get();
+    if (!snap.exists) { localStorage.removeItem(LAST_USER_KEY); return false; }
+    const data = snap.data();
+    return !!(data.username && data.acctType);
+  } catch(e) { return false; }
+}
+
+
 function goTo(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
@@ -944,21 +1140,37 @@ function goTo(id) {
   if (id === 'scHabitDetail') setTimeout(drawHabitDetailChart, 80);
   if (id === 'scHabitsOverview') setTimeout(drawOverviewCharts, 80);
   if (id === 'scKidHabits') renderKidHabitsMgmt();
-  if (id === 'scKidSleep') {} // handled by editKidSleep before goTo
+  if (id === 'scKidSleep') {}
+  if (id === 'scDuoLink') { document.getElementById('duoPartnerInput').value = STATE.duoPartner || ''; }
+  if (id === 'scGroupLink') { STATE.groupMembers = STATE.groupMembers || []; renderGroupMembersList(); }
 }
 
 // ============================================================
 // LOGIN
 // ============================================================
-function doLogin() {
+async function doLogin() {
   const u = document.getElementById('loginUser').value.trim();
   const p = document.getElementById('loginPass').value;
   const err = document.getElementById('loginErr');
+  const btn = document.getElementById('loginBtn');
   if (!u) { err.textContent = 'Please enter your username.'; return; }
   if (p.length < 6) { err.textContent = 'Password must be at least 6 characters.'; return; }
-  err.textContent = '';
-  STATE.username = u;
-  goTo('scHome');
+  if (btn) { btn.disabled = true; btn.textContent = 'Logging in...'; }
+  try {
+    const snap = await userDocRef(u).get();
+    if (snap.exists) {
+      applyLoadedData(snap.data());
+      localStorage.setItem(LAST_USER_KEY, u.toLowerCase());
+      err.textContent = '';
+      goTo('scHome');
+    } else {
+      err.textContent = 'No account found for "' + u + '". Try signing up!';
+    }
+  } catch(e) {
+    err.textContent = 'Connection error — check your internet and try again.';
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Log In'; }
+  }
 }
 
 // ============================================================
@@ -968,14 +1180,12 @@ const ACCOUNT_TYPES = [
   {id:'kid',    icon:'🧒', name:'Kid',    desc:'Simple view. Parents can link & monitor.',      comingSoon:false},
   {id:'solo',   icon:'🧍', name:'Solo',   desc:'Just you and your pet. Full access.',            comingSoon:false},
   {id:'parent', icon:'👨‍👩‍👧', name:'Parent', desc:'Full control. Link & manage your child\'s app.', comingSoon:false},
-  {id:'duo',    icon:'💑', name:'Duo',    desc:'Two people, one shared journey.',                comingSoon:true,
-    csFeatures:['Shared pet you both look after','See each other\'s habits','Earn bonus tokens together','Daily duo challenges']},
-  {id:'friend', icon:'👫', name:'Friend', desc:'Compete and cheer on your bestie.',             comingSoon:true,
-    csFeatures:['Add friends with a code','See their pet\'s health','Friendly leaderboard','Send cheer messages']},
-  {id:'family', icon:'🏠', name:'Family', desc:'Up to 7 people in one family group.',           comingSoon:true,
-    csFeatures:['Family leaderboard','Parent controls for all kids','Group habit challenges','Shared family rewards']},
+  {id:'duo',    icon:'💑', name:'Duo',    desc:'Two people, one shared pet & journey.',         comingSoon:false},
+  {id:'friend', icon:'👫', name:'Friend', desc:'Up to 5 friends, shared leaderboard & chat.',   comingSoon:false},
+  {id:'family', icon:'🏠', name:'Family', desc:'Everyone equal — leaderboard & group chat.',      comingSoon:false},
 ];
 let selType = 'solo';
+let petAnimLoop = null;
 
 function initTypeGrid() {
   const grid = document.getElementById('typeGrid');
@@ -1021,6 +1231,307 @@ function switchToSoloFromCS() {
   }, 50);
 }
 
+// ============================================================
+// DUO MODE
+// ============================================================
+
+// Write this user's shareable data — handled automatically by saveState()
+function duoPublishMyData() {
+  // STATE is already saved to Firestore via saveState() — partner reads it from there directly.
+}
+
+// Read partner's data directly from their Firestore user document
+async function duoReadPartnerData() {
+  if (!STATE.duoPartner) return null;
+  try {
+    const snap = await userDocRef(STATE.duoPartner).get();
+    if (!snap.exists) return null;
+    const data = snap.data();
+    return {
+      username: data.username,
+      habits: data.habits || [],
+      petName: (data.pets && data.pets[data.activePetIdx] && (data.pets[data.activePetIdx].name || data.pets[data.activePetIdx].animal)) || 'Pet',
+      updatedAt: data._savedAt,
+    };
+  } catch(e) { return null; }
+}
+
+function confirmDuoLink() {
+  const partner = document.getElementById('duoPartnerInput').value.trim();
+  const err = document.getElementById('duoLinkErr');
+  if (!partner) { err.textContent = 'Please enter your partner\'s username.'; return; }
+  if (partner.toLowerCase() === STATE.username.toLowerCase()) { err.textContent = 'You can\'t link to yourself!'; return; }
+  STATE.duoPartner = partner;
+  err.textContent = '';
+  saveState();
+  goTo('scAnimals');
+  STATE.signupMode = true;
+}
+
+function skipDuoLink() {
+  STATE.duoPartner = null;
+  saveState();
+  goTo('scAnimals');
+  STATE.signupMode = true;
+}
+
+async function updateDuoPanel() {
+  const panel = document.getElementById('duoPartnerPanel');
+  if (STATE.acctType.toLowerCase() !== 'duo') { panel.style.display = 'none'; return; }
+  panel.style.display = 'block';
+
+  if (!STATE.duoPartner) {
+    document.getElementById('duoPartnerName').textContent = 'No partner linked';
+    document.getElementById('duoPartnerStatus').textContent = 'Link in settings';
+    document.getElementById('duoPartnerHabits').innerHTML = '';
+    document.getElementById('duoBonusBar').style.display = 'none';
+    return;
+  }
+
+  // Read partner data from Firestore
+  const partnerData = await duoReadPartnerData();
+  document.getElementById('duoPartnerName').textContent = '💑 ' + STATE.duoPartner;
+
+  if (!partnerData) {
+    document.getElementById('duoPartnerStatus').textContent = 'Waiting for partner...';
+    document.getElementById('duoPartnerHabits').innerHTML = '<span style="font-size:10px;color:var(--text-muted);">Partner hasn\'t opened the app yet</span>';
+    document.getElementById('duoBonusBar').style.display = 'none';
+    return;
+  }
+
+  // Show partner habits as small chips
+  const habitsEl = document.getElementById('duoPartnerHabits');
+  const goodHabits = partnerData.habits.filter(h => h.type === 'good');
+  const partnerDone = goodHabits.filter(h => h.done).length;
+  const partnerTotal = goodHabits.length;
+
+  document.getElementById('duoPartnerStatus').textContent = partnerDone + '/' + partnerTotal + ' habits done';
+  habitsEl.innerHTML = goodHabits.map(h =>
+    `<span style="font-size:9px;font-weight:700;padding:2px 6px;border-radius:8px;background:${h.done ? '#2a5a2a' : '#3a1a1a'};color:${h.done ? '#80e080' : '#e08080'};">${h.done ? '✓' : '○'} ${h.text.slice(0,12)}</span>`
+  ).join('');
+
+  // Check if both complete — award bonus tokens once per day
+  const myGoodDone = STATE.habits.filter(h => h.type === 'good' && h.done).length;
+  const myGoodTotal = STATE.habits.filter(h => h.type === 'good').length;
+  const bothComplete = myGoodTotal > 0 && partnerTotal > 0 && myGoodDone >= myGoodTotal && partnerDone >= partnerTotal;
+
+  if (bothComplete && !STATE.duoBonusEarned) {
+    STATE.duoBonusEarned = true;
+    STATE.feedTokens += 3; STATE.waterTokens += 3;
+    STATE.points += 20;
+    updateHomeTokens(); updatePointsDisplay();
+    document.getElementById('duoBonusBar').style.display = 'block';
+    showHomeToast('💑 Duo bonus! +3 tokens each! +20pts!');
+    saveState();
+  } else {
+    document.getElementById('duoBonusBar').style.display = bothComplete ? 'block' : 'none';
+  }
+}
+
+// ============================================================
+// FRIEND / FAMILY MODE
+// ============================================================
+const MAX_GROUP_MEMBERS = { friend: 5, family: 6 };
+
+// Publishing handled automatically by saveState()
+function groupPublishMyData() {}
+
+// Read a group member's data directly from their Firestore user document
+async function groupReadMemberData(username) {
+  try {
+    const snap = await userDocRef(username).get();
+    if (!snap.exists) return null;
+    const data = snap.data();
+    const activeIdx = data.activePetIdx || 0;
+    return {
+      username: data.username,
+      habits: data.habits || [],
+      petName: (data.pets && data.pets[activeIdx] && (data.pets[activeIdx].name || data.pets[activeIdx].animal)) || 'Pet',
+      petAnimal: data.pets && data.pets[activeIdx] && data.pets[activeIdx].animal,
+      points: data.points,
+      streak: data.streak,
+      updatedAt: data._savedAt,
+    };
+  } catch(e) { return null; }
+}
+
+// Group link screen setup
+function openGroupLinkScreen() {
+  const mode = STATE.acctType.toLowerCase();
+  const isFamily = mode === 'family';
+  document.getElementById('groupLinkTitle').textContent = isFamily ? '🏠 Family Mode' : '👫 Friend Mode';
+  document.getElementById('groupLinkIcon').textContent = isFamily ? '🏠' : '👫';
+  document.getElementById('groupLinkHeading').textContent = isFamily ? 'Add your family!' : 'Add your friends!';
+  document.getElementById('groupLinkSub').textContent = isFamily
+    ? 'Enter usernames of family members. Everyone gets their own pet and shares a family leaderboard.'
+    : 'Enter usernames of friends (up to 5). See each other\'s progress and compete on a leaderboard!';
+  document.getElementById('groupAddLabel').textContent = isFamily ? 'Add a family member\'s username' : 'Add a friend\'s username';
+  document.getElementById('groupLinkNote').textContent = 'Each person also needs to add your username.';
+  renderGroupMembersList();
+  goTo('scGroupLink');
+}
+
+function renderGroupMembersList() {
+  const list = document.getElementById('groupMembersList');
+  const mode = STATE.acctType.toLowerCase();
+  const max = MAX_GROUP_MEMBERS[mode] || 5;
+  const addRow = document.getElementById('groupAddRow');
+  if (STATE.groupMembers.length >= max) addRow.style.display = 'none';
+  else addRow.style.display = '';
+  if (STATE.groupMembers.length === 0) {
+    list.innerHTML = '<div style="font-size:11px;font-weight:700;color:var(--text-muted);text-align:center;padding:8px;">No members added yet</div>';
+    return;
+  }
+  list.innerHTML = STATE.groupMembers.map((m, i) => `
+    <div style="display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:10px;padding:8px 12px;margin-bottom:4px;">
+      <span style="font-size:12px;font-weight:700;">👤 ${m}</span>
+      <button onclick="removeGroupMember(${i})" style="background:none;border:none;font-size:14px;cursor:pointer;color:#e08080;">✕</button>
+    </div>`).join('');
+}
+
+function addGroupMember() {
+  const input = document.getElementById('groupMemberInput');
+  const val = input.value.trim();
+  const err = document.getElementById('groupLinkErr');
+  const mode = STATE.acctType.toLowerCase();
+  const max = MAX_GROUP_MEMBERS[mode] || 5;
+  if (!val) { err.textContent = 'Please enter a username.'; return; }
+  if (val.toLowerCase() === STATE.username.toLowerCase()) { err.textContent = 'You can\'t add yourself!'; return; }
+  if (STATE.groupMembers.map(m => m.toLowerCase()).includes(val.toLowerCase())) { err.textContent = 'Already added!'; return; }
+  if (STATE.groupMembers.length >= max) { err.textContent = `Max ${max} members!`; return; }
+  STATE.groupMembers.push(val);
+  err.textContent = '';
+  input.value = '';
+  renderGroupMembersList();
+}
+
+function removeGroupMember(i) {
+  STATE.groupMembers.splice(i, 1);
+  renderGroupMembersList();
+}
+
+function confirmGroupLink() {
+  saveState();
+  goTo('scAnimals');
+  STATE.signupMode = true;
+}
+
+function skipGroupLink() {
+  STATE.groupMembers = [];
+  saveState();
+  goTo('scAnimals');
+  STATE.signupMode = true;
+}
+
+async function updateGroupPanel() {
+  const panel = document.getElementById('groupPanel');
+  const mode = STATE.acctType.toLowerCase();
+  if (mode !== 'friend' && mode !== 'family') { panel.style.display = 'none'; return; }
+  panel.style.display = 'block';
+  const icon = mode === 'family' ? '🏠' : '👫';
+  const label = mode === 'family' ? 'Family' : 'Friends';
+  document.getElementById('groupPanelTitle').textContent = icon + ' ' + label;
+
+  if (!STATE.groupMembers || STATE.groupMembers.length === 0) {
+    document.getElementById('groupMembersDisplay').innerHTML = '<div style="font-size:10px;font-weight:700;color:var(--text-muted);">No members linked yet — go to Settings to add some</div>';
+    document.getElementById('groupPanelCount').textContent = '0 connected';
+    return;
+  }
+
+  // Read each member's data from Firestore
+  let connected = 0;
+  const rows = await Promise.all(STATE.groupMembers.map(async username => {
+    const data = await groupReadMemberData(username);
+    if (!data) return `<div style="display:flex;align-items:center;justify-content:space-between;padding:3px 0;"><span style="font-size:10px;font-weight:700;color:var(--text-muted);">👤 ${username}</span><span style="font-size:9px;color:var(--text-muted);">Not online yet</span></div>`;
+    connected++;
+    const goodDone = data.habits.filter(h => h.type === 'good' && h.done).length;
+    const goodTotal = data.habits.filter(h => h.type === 'good').length;
+    const pct = goodTotal > 0 ? Math.round(goodDone / goodTotal * 100) : 0;
+    const allDone = goodTotal > 0 && goodDone >= goodTotal;
+    return `<div style="padding:3px 0;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:10px;font-weight:800;color:#fff;">${allDone ? '✅' : '👤'} ${username} <span style="color:#d8a0ff;font-size:9px;">(${data.petName})</span></span>
+        <span style="font-size:9px;font-weight:700;color:${allDone ? '#80e080' : 'var(--text-muted)'};">${goodDone}/${goodTotal} habits</span>
+      </div>
+      <div style="height:4px;background:#333;border-radius:2px;margin-top:3px;"><div style="height:4px;background:${allDone ? '#80e080' : 'var(--pink)'};border-radius:2px;width:${pct}%;"></div></div>
+    </div>`;
+  }));
+  document.getElementById('groupMembersDisplay').innerHTML = rows.join('');
+  document.getElementById('groupPanelCount').textContent = connected + ' connected';
+}
+
+// Group chat
+function groupChatKey() {
+  if (!STATE.groupMembers || STATE.groupMembers.length === 0) return null;
+  const names = [STATE.username.toLowerCase(), ...STATE.groupMembers.map(m => m.toLowerCase())].sort();
+  return 'grp_' + names.join('_');
+}
+
+async function groupReadMessages() {
+  const key = groupChatKey(); if (!key) return [];
+  try {
+    const snap = await db.collection('chats').doc(key).get();
+    if (!snap.exists) return [];
+    return snap.data().messages || [];
+  } catch(e) { return []; }
+}
+
+async function groupWriteMessage(text) {
+  const key = groupChatKey(); if (!key) return;
+  try {
+    const msgs = await groupReadMessages();
+    msgs.push({ from: STATE.username, text, time: Date.now() });
+    if (msgs.length > 200) msgs.splice(0, msgs.length - 200);
+    await db.collection('chats').doc(key).set({ messages: msgs, updatedAt: Date.now() }, { merge: true });
+  } catch(e) {}
+}
+
+async function renderGroupChat() {
+  const container = document.getElementById('groupChatMessages');
+  const mode = STATE.acctType.toLowerCase();
+  const label = mode === 'family' ? 'family' : 'friends';
+  if (!STATE.groupMembers || STATE.groupMembers.length === 0) {
+    container.innerHTML = `<div style="text-align:center;padding:30px 16px;font-family:'Press Start 2P',monospace;font-size:7px;color:var(--text-muted);line-height:2;">No members yet!<br><br><span style="font-family:Nunito,sans-serif;font-size:11px;">Go to Settings to add your ${label}.</span></div>`;
+    return;
+  }
+  const msgs = await groupReadMessages();
+  if (msgs.length === 0) {
+    container.innerHTML = `<div style="text-align:center;padding:30px 16px;font-family:'Press Start 2P',monospace;font-size:7px;color:var(--text-muted);line-height:2;">No messages yet!<br><br><span style="font-family:Nunito,sans-serif;font-size:11px;">Say hi to your ${label} 👋</span></div>`;
+    return;
+  }
+  container.innerHTML = msgs.map(m => {
+    const isMe = m.from.toLowerCase() === STATE.username.toLowerCase();
+    const time = new Date(m.time);
+    const timeStr = (time.getHours() % 12 || 12) + ':' + time.getMinutes().toString().padStart(2,'0') + ' ' + (time.getHours() < 12 ? 'AM' : 'PM');
+    return `<div class="chat-msg ${isMe ? 'me' : 'them'}">
+      <div class="msg-name">${isMe ? 'You' : m.from} <span class="msg-time">${timeStr}</span></div>
+      <div class="msg-bubble">${m.text}</div>
+    </div>`;
+  }).join('');
+  container.scrollTop = container.scrollHeight;
+}
+
+async function sendGroupMsg() {
+  const input = document.getElementById('groupChatInput');
+  const text = input.value.trim(); if (!text) return;
+  input.value = '';
+  await groupWriteMessage(text);
+  renderGroupChat();
+}
+
+function startPetSignup() {
+  STATE.signupMode = true;
+  const mode = STATE.acctType.toLowerCase();
+  if (mode === 'duo') {
+    goTo('scDuoLink');
+  } else if (mode === 'friend' || mode === 'family') {
+    STATE.signupMode = false; // will be set true after group link
+    openGroupLinkScreen();
+  } else {
+    goTo('scAnimals');
+  }
+}
+
 function applyModeToHome() {
   const mode = STATE.acctType.toLowerCase();
   const banner = document.getElementById('homeModeBanner');
@@ -1055,20 +1566,54 @@ function applyModeToHome() {
     banner.style.display = 'block';
     if (tabs) tabs.style.display = 'flex';
     if (settingsBtn) settingsBtn.style.display = '';
+  } else if (mode === 'duo') {
+    banner.className = 'mode-banner';
+    banner.style.cssText = 'background:linear-gradient(90deg,#3a1060,#1a0a2e);color:#d8a0ff;padding:5px 16px;font-family:\'Press Start 2P\',monospace;font-size:6px;text-align:center;';
+    banner.textContent = '💑 Duo Mode — sharing this pet with ' + (STATE.duoPartner || 'no partner yet');
+    banner.style.display = 'block';
+    if (settingsBtn) settingsBtn.style.display = '';
+    updateDuoPanel();
+  } else if (mode === 'friend' || mode === 'family') {
+    const icon = mode === 'family' ? '🏠' : '👫';
+    const label = mode === 'family' ? 'Family' : 'Friend';
+    banner.className = 'mode-banner';
+    banner.style.cssText = 'background:linear-gradient(90deg,#0a3a5a,#1a0a2e);color:#80ccff;padding:5px 16px;font-family:\'Press Start 2P\',monospace;font-size:6px;text-align:center;';
+    banner.textContent = icon + ' ' + label + ' Mode — ' + (STATE.groupMembers.length > 0 ? STATE.groupMembers.length + ' connected' : 'no members yet');
+    banner.style.display = 'block';
+    if (settingsBtn) settingsBtn.style.display = '';
+    updateGroupPanel();
   } else {
     if (settingsBtn) settingsBtn.style.display = '';
+    document.getElementById('duoPartnerPanel').style.display = 'none';
+    document.getElementById('groupPanel').style.display = 'none';
   }
 }
 
-function signStep2() {
+async function signStep2() {
   const u = document.getElementById('signUser').value.trim();
   const p = document.getElementById('signPass').value;
   const c = document.getElementById('signConf').value;
   const err = document.getElementById('signErr');
+  const btn = document.getElementById('signStep2Btn');
   if (!u) { err.textContent = 'Please choose a username.'; return; }
+  if (!/^[a-zA-Z0-9_]+$/.test(u)) { err.textContent = 'Username can only have letters, numbers, underscores.'; return; }
   if (p.length < 6) { err.textContent = 'Password must be at least 6 characters.'; return; }
   if (p !== c) { err.textContent = 'Passwords do not match!'; return; }
+  if (btn) { btn.disabled = true; btn.textContent = 'Checking...'; }
+  try {
+    const taken = await userExists(u);
+    if (taken) {
+      err.textContent = 'Username "' + u + '" is already taken. Try another!';
+      if (btn) { btn.disabled = false; btn.textContent = 'Continue'; }
+      return;
+    }
+  } catch(e) {
+    err.textContent = 'Connection error — check your internet and try again.';
+    if (btn) { btn.disabled = false; btn.textContent = 'Continue'; }
+    return;
+  }
   err.textContent = '';
+  if (btn) { btn.disabled = false; btn.textContent = 'Continue'; }
   goTo('scSignup2');
 }
 
@@ -1098,7 +1643,8 @@ function signFinish() {
   const t = ACCOUNT_TYPES.find(x => x.id === selType);
   STATE.username = u;
   STATE.acctType = t.name;
-  STATE.signupPetName = pname; // save name so animal selection can use it directly
+  STATE.signupPetName = pname;
+  // Don't save yet — wait until pet is chosen and home screen loads
   document.getElementById('signDoneTitle').textContent = 'Welcome, ' + u + '! 🎉';
   document.getElementById('signDoneNotice').innerHTML = 'Now pick an animal for <b>' + pname + '</b> 👇';
   goTo('scSignupDone');
@@ -1170,6 +1716,16 @@ function updateHomeClock() {
 }
 setInterval(updateHomeClock, 1000);
 updateHomeClock();
+// Autosave every 30 seconds and refresh duo panel
+setInterval(() => {
+  if (STATE.acctType) {
+    saveState();
+    const mode = STATE.acctType.toLowerCase();
+    if (mode === 'duo') updateDuoPanel();
+    if (mode === 'friend' || mode === 'family') updateGroupPanel();
+  }
+}, 30000);
+
 
 function updateHomeSleep() {
   const sleeping = isAsleep();
@@ -1223,8 +1779,7 @@ function updateHomeBars() {
 function updateHomeTokens() {
   document.getElementById('homeFeedT').textContent = STATE.feedTokens;
   document.getElementById('homeWaterT').textContent = STATE.waterTokens;
-  document.getElementById('homeFeedBtn').disabled = STATE.feedTokens <= 0 || !STATE.petAlive;
-  document.getElementById('homeWaterBtn').disabled = STATE.waterTokens <= 0 || !STATE.petAlive;
+  // feed/water buttons always enabled — they navigate to Foods screen
   document.getElementById('foodsFeedT').textContent = STATE.feedTokens;
   document.getElementById('foodsWaterT').textContent = STATE.waterTokens;
 }
@@ -1236,6 +1791,7 @@ function homeDoFeed() {
   STATE.petState = 'eat'; setTimeout(() => STATE.petState = 'idle', 1000);
   STATE.points += 2; updatePointsDisplay();
   updateHomeBars(); updateHomeTokens(); showHomeToast('🍗 +20 food! +2 pts');
+  saveState();
 }
 
 function homeDoWater() {
@@ -1245,6 +1801,7 @@ function homeDoWater() {
   STATE.petState = 'drink'; setTimeout(() => STATE.petState = 'idle', 1000);
   STATE.points += 2; updatePointsDisplay();
   updateHomeBars(); updateHomeTokens(); showHomeToast('💧 +20 water! +2 pts');
+  saveState();
 }
 
 function checkPetDeath() {
@@ -1255,8 +1812,6 @@ function checkPetDeath() {
     pet.escaped = true;
     clearInterval(STATE.drainInterval);
     document.getElementById('homeRunaway').classList.add('show');
-    document.getElementById('homeFeedBtn').disabled = true;
-    document.getElementById('homeWaterBtn').disabled = true;
     document.getElementById('homeMood').textContent = '💨 Gone...';
   }
 }
@@ -1352,6 +1907,8 @@ function checkStreakAndReset() {
     // Reset habits for new day
     STATE.habits.forEach(h => h.done = false);
     STATE.feedTokens = 0; STATE.waterTokens = 0;
+    STATE.petUnlockUsed = false;
+    STATE.duoBonusEarned = false; // reset duo bonus for new day
   }
   STATE.lastCheckedDate = todayStr;
   updatePointsDisplay();
@@ -1432,7 +1989,6 @@ function drawAnimalOnCanvas(canvas,animal,dim){
   ctx.globalAlpha=1;
 }
 
-let petAnimLoop = null;
 function startPetAnimation() {
   if (petAnimLoop) cancelAnimationFrame(petAnimLoop);
   const cv = document.getElementById('homePetCanvas');
@@ -1521,14 +2077,17 @@ function buildAnimalGrid() {
       ov.innerHTML = '<div style="font-size:18px;">🐾💨</div><div class="escaped-txt">Ran away!<br>Re-unlock!</div>'; card.appendChild(ov);
     } else if (!effectivelyUnlocked) {
       const ov = document.createElement('div'); ov.className = 'lock-overlay';
-      ov.innerHTML = '<div class="lock-icon">🔒</div><div class="lock-txt">Complete<br>all goals!</div>'; card.appendChild(ov);
+      const alreadyUsed = STATE.petUnlockUsed && goodDone >= goodTotal && goodTotal > 0;
+      ov.innerHTML = alreadyUsed
+        ? '<div class="lock-icon">✅</div><div class="lock-txt">Already unlocked<br>one today!</div>'
+        : '<div class="lock-icon">🔒</div><div class="lock-txt">Complete<br>all goals!</div>';
+      card.appendChild(ov);
     }
     card.onclick = () => {
       if (pet.escaped && !allUnlocked) return;
       if (allUnlocked) {
         // Signup mode — use the name already entered in signup, no modal needed
         const idx = i;
-        const animalType = STATE.pets[idx].animal;
         STATE.pets[idx].unlocked = true;
         STATE.pets[idx].name = STATE.signupPetName || 'Pet';
         STATE.pets[idx].food = 100;
@@ -1536,11 +2095,14 @@ function buildAnimalGrid() {
         STATE.pets[idx].happy = 100;
         STATE.activePetIdx = idx;
         STATE.signupMode = false;
+        saveState();
         goTo('scHome');
         return;
       }
-      if (!pet.unlocked && goodDone >= goodTotal && goodTotal > 0) { openAnimalModal(i); return; }
-      if (pet.unlocked) { STATE.activePetIdx = i; document.getElementById('animalsActiveLabel').textContent = (pet.name || pet.animal) + ' the ' + pet.animal; buildAnimalGrid(); }
+      // Only allow unlock if: all good habits done, has habits, unlock not already used today, and pet not already unlocked
+      const canUnlock = !pet.unlocked && goodDone >= goodTotal && goodTotal > 0 && !STATE.petUnlockUsed;
+      if (canUnlock) { openAnimalModal(i); return; }
+      if (pet.unlocked) { STATE.activePetIdx = i; document.getElementById('animalsActiveLabel').textContent = (pet.name || pet.animal) + ' the ' + pet.animal; buildAnimalGrid(); saveState(); }
     };
     grid.appendChild(card);
   });
@@ -1565,15 +2127,17 @@ function confirmAnimalName() {
   STATE.pets[idx].water = 100;
   STATE.pets[idx].happy = 100;
   STATE.activePetIdx = idx;
+  STATE.petUnlockUsed = true; // prevent unlocking more pets this cycle
   if (STATE.signupMode) {
-    // First pet chosen during signup — go straight to home, no points bonus
     STATE.signupMode = false;
     closeAnimalModal();
+    saveState();
     goTo('scHome');
   } else {
     STATE.points += 50; updatePointsDisplay();
     closeAnimalModal();
     buildAnimalGrid();
+    saveState();
     setTimeout(() => showHomeToast('🔓 New pet! +50 pts!'), 500);
   }
   document.getElementById('animalsActiveLabel').textContent = val + ' the ' + animalType;
@@ -1611,9 +2175,10 @@ function addNewHabit() {
   STATE.habits.push({id: STATE.nextHabitId++, text: val, pts: STATE.newHabitPts, type: STATE.newHabitType, done: false});
   document.getElementById('newHabitInput').value = '';
   renderHabitsMgmt();
+  saveState();
 }
 
-function deleteHabit(id) { STATE.habits = STATE.habits.filter(h => h.id !== id); renderHabitsMgmt(); }
+function deleteHabit(id) { STATE.habits = STATE.habits.filter(h => h.id !== id); renderHabitsMgmt(); saveState(); }
 
 function toggleHabitMgmt(id) {
   const h = STATE.habits.find(x => x.id === id); if (!h) return;
@@ -1637,7 +2202,12 @@ function toggleHabitMgmt(id) {
       STATE.pets[STATE.activePetIdx].happy = Math.min(100, STATE.pets[STATE.activePetIdx].happy + 10);
     }
   }
-  renderHabitsMgmt(); updateHomeTokens();
+  renderHabitsMgmt(); updateHomeTokens(); saveState();
+  if (STATE.acctType) {
+    const m = STATE.acctType.toLowerCase();
+    if (m === 'duo') { duoPublishMyData(); updateDuoPanel(); }
+    if (m === 'friend' || m === 'family') { groupPublishMyData(); updateGroupPanel(); }
+  }
 }
 
 function renderHabitsMgmt() {
@@ -1705,8 +2275,14 @@ function setFoodTab(t) {
 
 function initFoods() {
   const pet = STATE.pets[STATE.activePetIdx];
-  document.getElementById('foodsSubtitle').textContent = 'Feed ' + (pet.name || pet.animal) + '! 🐾';
+  STATE.foodTab = STATE.foodTab || 'all';
+  const subtitles = { food: 'What shall ' + (pet.name || pet.animal) + ' eat? 🍗', water: 'What shall ' + (pet.name || pet.animal) + ' drink? 💧', all: 'Feed ' + (pet.name || pet.animal) + '! 🐾' };
+  document.getElementById('foodsSubtitle').textContent = subtitles[STATE.foodTab] || subtitles.all;
   updateHomeTokens();
+  ['all','food','water'].forEach(id => {
+    const el = document.getElementById('ftab' + id.charAt(0).toUpperCase() + id.slice(1));
+    if (el) el.className = 'tab ' + (id === STATE.foodTab ? 'active' : 'inactive');
+  });
   renderFoods();
 }
 
@@ -1759,6 +2335,63 @@ const CHAT_USERS = [
   {name:'MindfulMax',pet:'Panda',petName:'Bao',animal:'Panda',online:false,food:90,water:85,happy:88,score:810,streak:22,me:false},
 ];
 
+function duoChatKey() {
+  // Shared doc ID between both partners — always sorted alphabetically so both use same doc
+  if (!STATE.duoPartner) return null;
+  const names = [STATE.username.toLowerCase(), STATE.duoPartner.toLowerCase()].sort();
+  return names[0] + '_' + names[1];
+}
+
+async function duoReadMessages() {
+  const key = duoChatKey(); if (!key) return [];
+  try {
+    const snap = await db.collection('chats').doc(key).get();
+    if (!snap.exists) return [];
+    return snap.data().messages || [];
+  } catch(e) { return []; }
+}
+
+async function duoWriteMessage(text) {
+  const key = duoChatKey(); if (!key) return;
+  try {
+    const msgs = await duoReadMessages();
+    msgs.push({ from: STATE.username, text, time: Date.now() });
+    if (msgs.length > 100) msgs.splice(0, msgs.length - 100);
+    await db.collection('chats').doc(key).set({ messages: msgs, updatedAt: Date.now() }, { merge: true });
+  } catch(e) {}
+}
+
+async function renderDuoChat() {
+  const container = document.getElementById('duoChatMessages');
+  if (!STATE.duoPartner) {
+    container.innerHTML = '<div style="text-align:center;padding:30px 16px;font-family:\'Press Start 2P\',monospace;font-size:7px;color:var(--text-muted);line-height:2;">No partner linked yet!<br><br><span style="font-family:Nunito,sans-serif;font-size:11px;">Go to Settings to link<br>your Duo partner.</span></div>';
+    return;
+  }
+  const msgs = await duoReadMessages();
+  if (msgs.length === 0) {
+    container.innerHTML = '<div style="text-align:center;padding:30px 16px;font-family:\'Press Start 2P\',monospace;font-size:7px;color:var(--text-muted);line-height:2;">No messages yet!<br><br><span style="font-family:Nunito,sans-serif;font-size:11px;">Say hi to ' + STATE.duoPartner + ' 👋</span></div>';
+    return;
+  }
+  container.innerHTML = msgs.map(m => {
+    const isMe = m.from.toLowerCase() === STATE.username.toLowerCase();
+    const time = new Date(m.time);
+    const timeStr = (time.getHours() % 12 || 12) + ':' + time.getMinutes().toString().padStart(2,'0') + ' ' + (time.getHours() < 12 ? 'AM' : 'PM');
+    return `<div class="chat-msg ${isMe ? 'me' : 'them'}">
+      <div class="msg-name">${isMe ? 'You' : m.from} <span class="msg-time">${timeStr}</span></div>
+      <div class="msg-bubble">${m.text}</div>
+    </div>`;
+  }).join('');
+  container.scrollTop = container.scrollHeight;
+}
+
+async function sendDuoMsg() {
+  const input = document.getElementById('duoChatInput');
+  const text = input.value.trim(); if (!text) return;
+  input.value = '';
+  await duoWriteMessage(text);
+  renderDuoChat();
+}
+
 function initChat() {
   // Sync current points/streak into leaderboard
   const me = CHAT_USERS.find(u => u.me);
@@ -1776,12 +2409,42 @@ function initChat() {
   // Draw my avatar
   const cv = document.getElementById('myMsgAvatar');
   if (cv) drawAnimalOnCanvas(cv, STATE.pets[STATE.activePetIdx].animal, false);
+  const duoCv = document.getElementById('duoMsgAvatar');
+  if (duoCv) drawAnimalOnCanvas(duoCv, STATE.pets[STATE.activePetIdx].animal, false);
+  // Show/hide duo tab
+  const duoTab = document.getElementById('ctabDuo');
+  if (duoTab) duoTab.style.display = STATE.acctType.toLowerCase() === 'duo' ? '' : 'none';
+  const groupTab = document.getElementById('ctabGroup');
+  const mode = STATE.acctType.toLowerCase();
+  if (groupTab) {
+    groupTab.style.display = (mode === 'friend' || mode === 'family') ? '' : 'none';
+    groupTab.textContent = mode === 'family' ? '🏠 Family' : '👫 Friends';
+  }
+  const groupCv = document.getElementById('groupMsgAvatar');
+  if (groupCv) drawAnimalOnCanvas(groupCv, STATE.pets[STATE.activePetIdx].animal, false);
 }
 
 function setChatTab(i) {
   STATE.chatTab = i;
-  document.querySelectorAll('.chat-tab').forEach((t, j) => t.classList.toggle('active', j === i));
-  document.querySelectorAll('.chat-panel').forEach((p, j) => p.classList.toggle('active', j === i));
+  document.querySelectorAll('.chat-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.chat-panel').forEach(p => p.classList.remove('active'));
+  if (STATE._duoChatRefresh) { clearInterval(STATE._duoChatRefresh); STATE._duoChatRefresh = null; }
+  if (i === 'duo') {
+    document.getElementById('ctabDuo').classList.add('active');
+    document.getElementById('chatPanelDuo').classList.add('active');
+    renderDuoChat();
+    STATE._duoChatRefresh = setInterval(renderDuoChat, 10000);
+  } else if (i === 'group') {
+    document.getElementById('ctabGroup').classList.add('active');
+    document.getElementById('chatPanelGroup').classList.add('active');
+    renderGroupChat();
+    STATE._duoChatRefresh = setInterval(renderGroupChat, 10000);
+  } else {
+    const tabs = document.querySelectorAll('.chat-tab:not(.duo-tab)');
+    const panels = ['chatPanel0','chatPanel1','chatPanel2'].map(id => document.getElementById(id));
+    if (tabs[i]) tabs[i].classList.add('active');
+    if (panels[i]) panels[i].classList.add('active');
+  }
 }
 
 function renderChat() {
@@ -1941,6 +2604,7 @@ function saveSettings() {
     STATE._password = pwNew;
   }
   // Go home with settings applied
+  saveState();
   goTo('scHome');
   setTimeout(() => showHomeToast('✅ Settings saved!'), 100);
 }
@@ -2645,6 +3309,21 @@ function unlinkKid(ki) {
 }
 
 renderHabitsMgmt();
+
+// ============================================================
+// APP STARTUP — must be last so all functions/constants are declared
+// ============================================================
+(async function appStart() {
+  // Show a loading screen while checking Firestore
+  document.getElementById('scLogin').innerHTML += '<div id="startupLoader" style="position:absolute;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;font-family:\'Press Start 2P\',monospace;font-size:9px;color:var(--pink);z-index:999;">Loading... 🐾</div>';
+  if (await hasSavedAccount()) {
+    await loadState();
+    goTo('scHome');
+  }
+  const loader = document.getElementById('startupLoader');
+  if (loader) loader.remove();
+  // else scLogin is already the active screen by default
+})();
 </script>
 </body>
 </html>
